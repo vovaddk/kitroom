@@ -248,6 +248,10 @@ def change_password(actor: User, old: str, new: str) -> User:
     # People also change a password because somebody else knows it, so that person must not keep
     # an API key or an invitation.
     withdrawn = _withdraw(person)
+    # A link that was sent to this person earlier would set another password without this one.
+    Invitation.objects.filter(user=person, accepted_at=None, revoked_at=None).update(
+        revoked_at=timezone.now()
+    )
     _log(AccessEventKind.PASSWORD_CHANGED, person, person, **withdrawn)
     return person
 

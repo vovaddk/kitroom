@@ -261,6 +261,17 @@ def test_a_new_password_ends_what_was_given_out(world: World) -> None:
     assert error.value.code == "access_changed"
 
 
+def test_a_new_password_ends_an_older_link(world: World) -> None:
+    """The link sets a password without the old one, so a forgotten letter must not work later."""
+    services.invite(world.technician, world.olena.pk)
+    link = world.olena.invitations.get(accepted_at=None, revoked_at=None)
+    client_for(world.olena).post(
+        "/api/session/password/", {"old_password": PASSWORD, "password": NEW_PASSWORD}
+    )
+    link.refresh_from_db()
+    assert link.revoked_at is not None
+
+
 def test_guessing_the_password_in_an_open_session_is_slowed_down(world: World) -> None:
     here, there = client_for(world.olena), client_for(world.olena)
     guess = {"old_password": "nope", "password": NEW_PASSWORD}
