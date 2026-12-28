@@ -1,0 +1,383 @@
+/* Layout helpers */
+.view {
+  display: grid;
+  gap: var(--s5);
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stack {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stack-tight {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+/* An empty place for messages stays known to screen readers but takes no line of the grid. */
+.stack > [role='alert']:empty,
+.stack > [role='status']:empty {
+  position: absolute;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  align-items: center;
+}
+.spread {
+  justify-content: space-between;
+}
+.columns {
+  display: grid;
+  gap: var(--s5);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 62rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr);
+  }
+}
+.muted {
+  color: var(--ink-2);
+}
+.small {
+  font-size: 0.875rem;
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  letter-spacing: -0.02em;
+}
+.prose {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-width: 68ch;
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+/* A sheet of paper on the counter */
+.sheet {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  padding: var(--s4);
+}
+@media (min-width: 48rem) {
+  .sheet {
+    padding: var(--s5);
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--round);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+.btn:hover {
+  background: var(--paper-2);
+}
+.btn-main {
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--act-ink);
+}
+.btn-main:hover {
+  background: var(--act-hover);
+}
+.btn-bad {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.btn-small {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.9rem;
+}
+.btn-plain {
+  border-color: transparent;
+  background: transparent;
+}
+.btn[aria-disabled='true'],
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Forms */
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+.field > label,
+.legend {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.field .hint {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.field .wrong {
+  color: var(--bad);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--round);
+  background: var(--paper);
+}
+textarea.input {
+  min-height: 7rem;
+  resize: vertical;
+}
+.input[aria-invalid='true'] {
+  border-color: var(--bad);
+  box-shadow: inset 3px 0 0 var(--bad);
+}
+.check {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  min-height: 2rem;
+}
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  flex: none;
+}
+.form-grid {
+  display: grid;
+  gap: var(--s4);
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+.form-grid > .wide {
+  grid-column: 1 / -1;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  align-items: start;
+}
+/* Check boxes stand beside the controls, not beside the labels above them. */
+.filters > .row {
+  margin-top: 1.8rem;
+}
+.filters > .field {
+  flex: 1 1 10rem;
+  max-width: 18rem;
+}
+.filters > .field.wide {
+  flex-basis: 18rem;
+  max-width: 28rem;
+}
+
+/* Badges: always a word, the colour only helps */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.1rem 0.5rem;
+  border-radius: 2px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--quiet);
+  background: var(--quiet-bg);
+}
+.badge::before {
+  content: '';
+  width: 0.45em;
+  height: 0.9em;
+  background: currentColor;
+}
+.badge.good {
+  color: var(--good);
+  background: var(--good-bg);
+}
+.badge.warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+.badge.bad {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.badge.info {
+  color: var(--info);
+  background: var(--info-bg);
+}
+
+/* Notes */
+.note {
+  padding: var(--s3) var(--s4);
+  border-radius: var(--round);
+  border: 1px solid currentColor;
+  color: var(--info);
+  background: var(--info-bg);
+}
+.note.bad {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.note.good {
+  color: var(--good);
+  background: var(--good-bg);
+}
+.note.warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+/* Facts of a card */
+.facts {
+  display: grid;
+  gap: var(--s3) var(--s5);
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+}
+.facts dt {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.facts dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Tables. On a narrow place each row becomes a card with its own labels. */
+.table-box {
+  container-type: inline-size;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table caption {
+  text-align: start;
+}
+.table th,
+.table td {
+  text-align: start;
+  vertical-align: top;
+  padding: 0.7rem var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.table thead {
+  background: var(--paper-2);
+}
+.table thead th {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  font-weight: 600;
+  background: var(--paper-2);
+  white-space: nowrap;
+}
+.table tbody th {
+  font-weight: 600;
+}
+.table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.table tbody tr:hover > * {
+  background: var(--paper-2);
+}
+@container (width < 44rem) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tbody tr {
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--line);
+  }
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .table tbody th,
+  .table tbody td {
+    border: 0;
+    padding: 0.15rem 0;
+  }
+  .table tbody td[data-label] {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: var(--s2);
+  }
+  .table tbody td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+  .table tbody td:empty {
+    display: none;
+  }
+  .table .num {
+    text-align: start;
+  }
+}
+
+/* A simple list of rows */
+.rows > li {
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.rows > li:last-child {
+  border-bottom: 0;
+}
+
+/* Dialog */
+.dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--round);
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: rgb(6 18 13 / 0.62);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

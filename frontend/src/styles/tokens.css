@@ -1,0 +1,56 @@
+/* A tool store: concrete floor, green steel cage, paper labels, hi-vis tape. */
+:root {
+  color-scheme: light dark;
+
+  --floor: light-dark(#e6ebe3, #0d1512);
+  --paper: light-dark(#fbfcf7, #16211c);
+  --paper-2: light-dark(#f0f3ea, #1d2a24);
+  --ink: light-dark(#13251e, #e6eee7);
+  --ink-2: light-dark(#475a50, #a5b7ac);
+  --line: light-dark(#c2ccc1, #33443b);
+  --line-strong: light-dark(#6d7f75, #7b8e84);
+
+  --cage: light-dark(#17392d, #0a100e);
+  --cage-2: light-dark(#21493b, #1b2a23);
+  --cage-ink: light-dark(#eef4ea, #dfe9e1);
+  --cage-ink-2: light-dark(#b3c8bc, #9db0a5);
+
+  --act: light-dark(#17392d, #ffc21a);
+  --act-ink: light-dark(#ffffff, #17211c);
+  --act-hover: light-dark(#0c251c, #ffd45c);
+  --link: light-dark(#0b5a41, #8fd6b6);
+  --tape: #ffc21a;
+  --tape-ink: #1a1a10;
+  --focus: light-dark(#c23b00, #ffc21a);
+
+  --good: light-dark(#0f6a3f, #7fd6a2);
+  --good-bg: light-dark(#d8eedd, #163626);
+  --warn: light-dark(#7a4b00, #ffcf5c);
+  --warn-bg: light-dark(#ffecb8, #3a2e0c);
+  --bad: light-dark(#a32110, #ffab99);
+  --bad-bg: light-dark(#fbded6, #451c14);
+  --info: light-dark(#1c4f78, #a6d0f0);
+  --info-bg: light-dark(#d9e8f3, #17303f);
+  --quiet: light-dark(#475a50, #a5b7ac);
+  --quiet-bg: light-dark(#dfe5dc, #26342d);
+
+  --body: 'Golos Text Variable', 'Segoe UI', sans-serif;
+  --head: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --mono: 'Martian Mono Variable', ui-monospace, monospace;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2.25rem;
+  --s7: 3.5rem;
+  --round: 3px;
+  --rail: 15rem;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

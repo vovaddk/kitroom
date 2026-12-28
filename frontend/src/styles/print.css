@@ -1,0 +1,33 @@
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --floor: #fff;
+    --paper: #fff;
+    --line: #999;
+  }
+  .no-print,
+  .rail,
+  .topbar,
+  .tabbar,
+  .toasts {
+    display: none !important;
+  }
+  .page {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .sheet,
+  .table-box {
+    border: 0;
+    padding: 0;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  tr,
+  .print-label {
+    break-inside: avoid;
+  }
+}

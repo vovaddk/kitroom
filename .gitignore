@@ -1,0 +1,26 @@
+# Settings and uploaded files
+.env
+/.data/
+
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# Node
+node_modules/
+/frontend/dist/
+*.tsbuildinfo
+
+# Browser tests
+/frontend/test-results/
+/frontend/playwright-report/
+
+# Editors and tools
+.idea/
+.vscode/
+.impeccable/
+.DS_Store

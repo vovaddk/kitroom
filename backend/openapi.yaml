@@ -1,0 +1,5341 @@
+openapi: 3.1.0
+info:
+  title: Kitroom API
+  version: 1.0.0
+  description: Equipment, hand-overs, tickets and stocktakes for an internal IT team.
+paths:
+  /api/assets/:
+    get:
+      operationId: assets_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: number
+      - in: query
+        name: holder
+        schema:
+          type: number
+      - in: query
+        name: location
+        schema:
+          type: number
+      - in: query
+        name: model
+        schema:
+          type: number
+      - in: query
+        name: ordering
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - -created_at
+            - -tag
+            - -warranty_until
+            - created_at
+            - tag
+            - warranty_until
+        description: |-
+          Ordering
+
+          * `tag` - Tag
+          * `-tag` - Tag (descending)
+          * `warranty_until` - Warranty until
+          * `-warranty_until` - Warranty until (descending)
+          * `created_at` - Created at
+          * `-created_at` - Created at (descending)
+        explode: false
+        style: form
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Tag, serial number, model or holder
+      - in: query
+        name: site
+        schema:
+          type: number
+      - in: query
+        name: state
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - awaiting
+            - in_repair
+            - in_stock
+            - issued
+            - lost
+            - new
+            - retired
+            - returning
+        description: |-
+          * `new` - New
+          * `in_stock` - In Stock
+          * `awaiting` - Awaiting
+          * `issued` - Issued
+          * `returning` - Returning
+          * `in_repair` - In Repair
+          * `lost` - Lost
+          * `retired` - Retired
+        explode: true
+        style: form
+      - in: query
+        name: warranty_days
+        schema: {}
+        description: The warranty ends within this many days
+      tags:
+      - assets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAssetListList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: assets_create
+      tags:
+      - assets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCreateRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/:
+    get:
+      operationId: assets_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    patch:
+      operationId: assets_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAssetWriteRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/finish-repair/:
+    post:
+      operationId: assets_finish_repair_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/found/:
+    post:
+      operationId: assets_found_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FoundRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/history/:
+    get:
+      operationId: assets_history_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - assets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMovementList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/lost/:
+    post:
+      operationId: assets_lost_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/relocate/:
+    post:
+      operationId: assets_relocate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RelocateRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/retire/:
+    post:
+      operationId: assets_retire_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/start-repair/:
+    post:
+      operationId: assets_start_repair_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/{id}/verify/:
+    get:
+      operationId: assets_verify_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this asset.
+        required: true
+      tags:
+      - assets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerCheck'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/by-tag/{tag}/:
+    get:
+      operationId: assets_by_tag_retrieve
+      parameters:
+      - in: path
+        name: tag
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - assets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/export.csv/:
+    get:
+      operationId: assets_export.csv_retrieve
+      tags:
+      - assets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assets/labels/:
+    get:
+      operationId: assets_labels_list
+      parameters:
+      - in: query
+        name: ids
+        schema:
+          type: string
+        description: 1,2,3
+        required: true
+      tags:
+      - assets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Label'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assignments/:
+    get:
+      operationId: assignments_list
+      description: Hand-overs as the IT team sees them.
+      parameters:
+      - in: query
+        name: asset
+        schema:
+          type: number
+      - in: query
+        name: holder
+        schema:
+          type: number
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - active
+            - cancelled
+            - declined
+            - lost
+            - pending
+            - returned
+            - returning
+        description: |-
+          * `pending` - Pending
+          * `active` - Active
+          * `returning` - Returning
+          * `returned` - Returned
+          * `declined` - Declined
+          * `cancelled` - Cancelled
+          * `lost` - Lost
+        explode: true
+        style: form
+      - in: query
+        name: ticket
+        schema:
+          type: number
+      tags:
+      - assignments
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAssignmentList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: assignments_create
+      description: Hand-overs as the IT team sees them.
+      tags:
+      - assignments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issued'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assignments/{id}/:
+    get:
+      operationId: assignments_retrieve
+      description: Hand-overs as the IT team sees them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - assignments
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assignments/{id}/cancel/:
+    post:
+      operationId: assignments_cancel_create
+      description: Hand-overs as the IT team sees them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - assignments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assignments/{id}/close-unsigned/:
+    post:
+      operationId: assignments_close_unsigned_create
+      description: Hand-overs as the IT team sees them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - assignments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/assignments/{id}/receive/:
+    post:
+      operationId: assignments_receive_create
+      description: Hand-overs as the IT team sees them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - assignments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiveRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/attachments/{id}/:
+    get:
+      operationId: attachments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this attachment.
+        required: true
+      tags:
+      - attachments
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/categories/:
+    get:
+      operationId: categories_list
+      tags:
+      - categories
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: categories_create
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/imports/:
+    post:
+      operationId: imports_create
+      tags:
+      - imports
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportUploadRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/imports/{id}/:
+    get:
+      operationId: imports_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this import batch.
+        required: true
+      tags:
+      - imports
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/imports/{id}/apply/:
+    post:
+      operationId: imports_apply_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this import batch.
+        required: true
+      tags:
+      - imports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportApplyRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/imports/template.csv/:
+    get:
+      operationId: imports_template.csv_retrieve
+      tags:
+      - imports
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/invitations/accept/:
+    post:
+      operationId: invitation_accept
+      tags:
+      - invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationAcceptRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/invitations/inspect/:
+    post:
+      operationId: invitation_inspect
+      tags:
+      - invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationSecretRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationInfo'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/locations/:
+    get:
+      operationId: locations_list
+      tags:
+      - locations
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Location'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: locations_create
+      tags:
+      - locations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/models/:
+    get:
+      operationId: models_list
+      tags:
+      - models
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssetModel'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: models_create
+      tags:
+      - models
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetModelRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetModel'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/my/kit/:
+    get:
+      operationId: my_kit_list
+      description: The signed-in person's own equipment. Everybody sees only their
+        own here, IT too.
+      parameters:
+      - in: query
+        name: asset
+        schema:
+          type: number
+      - in: query
+        name: holder
+        schema:
+          type: number
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - active
+            - cancelled
+            - declined
+            - lost
+            - pending
+            - returned
+            - returning
+        description: |-
+          * `pending` - Pending
+          * `active` - Active
+          * `returning` - Returning
+          * `returned` - Returned
+          * `declined` - Declined
+          * `cancelled` - Cancelled
+          * `lost` - Lost
+        explode: true
+        style: form
+      - in: query
+        name: ticket
+        schema:
+          type: number
+      tags:
+      - my
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAssignmentList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/my/kit/{id}/:
+    get:
+      operationId: my_kit_retrieve
+      description: The signed-in person's own equipment. Everybody sees only their
+        own here, IT too.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - my
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/my/kit/{id}/confirm-return/:
+    post:
+      operationId: my_kit_confirm_return_create
+      description: The signed-in person's own equipment. Everybody sees only their
+        own here, IT too.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - my
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/my/kit/{id}/decline/:
+    post:
+      operationId: my_kit_decline_create
+      description: The signed-in person's own equipment. Everybody sees only their
+        own here, IT too.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - my
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/my/kit/{id}/start-return/:
+    post:
+      operationId: my_kit_start_return_create
+      description: The signed-in person's own equipment. Everybody sees only their
+        own here, IT too.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - my
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptionalNoteRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/my/kit/{id}/stop-return/:
+    post:
+      operationId: my_kit_stop_return_create
+      description: The signed-in person's own equipment. Everybody sees only their
+        own here, IT too.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this assignment.
+        required: true
+      tags:
+      - my
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptionalReasonRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/my/kit/confirm/:
+    post:
+      operationId: my_kit_confirm_create
+      description: The signed-in person's own equipment. Everybody sees only their
+        own here, IT too.
+      tags:
+      - my
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Assignment'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/offboardings/:
+    get:
+      operationId: offboardings_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: person
+        schema:
+          type: number
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - completed
+          - open
+        description: |-
+          * `open` - Open
+          * `completed` - Completed
+          * `cancelled` - Cancelled
+      tags:
+      - offboardings
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOffboardingListList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: offboardings_create
+      tags:
+      - offboardings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OffboardingStartRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offboarding'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/offboardings/{id}/:
+    get:
+      operationId: offboardings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this offboarding.
+        required: true
+      tags:
+      - offboardings
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offboarding'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/offboardings/{id}/cancel/:
+    post:
+      operationId: offboardings_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this offboarding.
+        required: true
+      tags:
+      - offboardings
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offboarding'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/offboardings/{id}/complete/:
+    post:
+      operationId: offboardings_complete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this offboarding.
+        required: true
+      tags:
+      - offboardings
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offboarding'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/people/:
+    get:
+      operationId: people_list
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Name or address
+      - in: query
+        name: role
+        schema:
+          type: string
+          enum:
+          - auditor
+          - employee
+          - manager
+          - technician
+        description: |-
+          * `employee` - Employee
+          * `technician` - Technician
+          * `manager` - Manager
+          * `auditor` - Auditor
+      - in: query
+        name: site
+        schema:
+          type: number
+      tags:
+      - people
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPersonList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: people_create
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonCreateRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/people/{id}/:
+    get:
+      operationId: people_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - people
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    patch:
+      operationId: people_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonWriteRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/people/{id}/access/:
+    get:
+      operationId: people_access_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - people
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Access'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/people/{id}/invite/:
+    post:
+      operationId: people_invite_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - people
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/people/{id}/restore-access/:
+    post:
+      operationId: people_restore_access_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - people
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/people/{id}/revoke-access/:
+    post:
+      operationId: people_revoke_access_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/people/{id}/role/:
+    post:
+      operationId: people_role_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/reports/desk/:
+    get:
+      operationId: report_desk
+      description: The numbers of the first page.
+      tags:
+      - reports
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Desk'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/reports/ledger/:
+    get:
+      operationId: report_ledger
+      description: Replays the whole history and compares it with the present state.
+      tags:
+      - reports
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerCheck'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/reports/reliability/:
+    get:
+      operationId: report_reliability
+      description: Which models break often. Counted per 100 pieces, or the most common
+        model always wins.
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+          maximum: 3650
+          minimum: 1
+          default: 365
+      - in: query
+        name: min_assets
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 3
+      tags:
+      - reports
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReliabilityRow'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/session/:
+    get:
+      operationId: session_get
+      tags:
+      - session
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    patch:
+      operationId: session_update
+      tags:
+      - session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferencesRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/session/login/:
+    post:
+      operationId: session_login
+      tags:
+      - session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/session/logout/:
+    post:
+      operationId: session_logout
+      tags:
+      - session
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/session/password/:
+    post:
+      operationId: session_password
+      tags:
+      - session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/sites/:
+    get:
+      operationId: sites_list
+      tags:
+      - sites
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Site'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: sites_create
+      tags:
+      - sites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/sites/{id}/calendar/:
+    get:
+      operationId: sites_calendar_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this site.
+        required: true
+      tags:
+      - sites
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteCalendar'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    put:
+      operationId: sites_calendar_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this site.
+        required: true
+      tags:
+      - sites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiteCalendarRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteCalendar'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/sla/:
+    get:
+      operationId: sla_list
+      description: New promises count for tickets opened or changed from now on.
+      tags:
+      - sla
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SlaPolicy'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/sla/{priority}/:
+    put:
+      operationId: sla_update
+      description: New promises count for tickets opened or changed from now on.
+      parameters:
+      - in: path
+        name: priority
+        schema:
+          enum:
+          - low
+          - normal
+          - high
+          - urgent
+          type: string
+          description: |-
+            * `low` - Low
+            * `normal` - Normal
+            * `high` - High
+            * `urgent` - Urgent
+        required: true
+      tags:
+      - sla
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SlaPolicyRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlaPolicy'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/stocktakes/:
+    get:
+      operationId: stocktakes_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - closed
+          - counting
+        description: |-
+          * `counting` - Counting
+          * `closed` - Closed
+          * `cancelled` - Cancelled
+      tags:
+      - stocktakes
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStocktakeList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: stocktakes_create
+      tags:
+      - stocktakes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StocktakeStartRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stocktake'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/stocktakes/{id}/:
+    get:
+      operationId: stocktakes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this stocktake.
+        required: true
+      tags:
+      - stocktakes
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stocktake'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/stocktakes/{id}/act.csv/:
+    get:
+      operationId: stocktakes_act.csv_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this stocktake.
+        required: true
+      tags:
+      - stocktakes
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/stocktakes/{id}/cancel/:
+    post:
+      operationId: stocktakes_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this stocktake.
+        required: true
+      tags:
+      - stocktakes
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stocktake'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/stocktakes/{id}/close/:
+    post:
+      operationId: stocktakes_close_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this stocktake.
+        required: true
+      tags:
+      - stocktakes
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stocktake'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/stocktakes/{id}/items/:
+    get:
+      operationId: stocktakes_items_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this stocktake.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: result
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - found
+            - missing
+            - moved
+            - pending
+            - unexpected
+            - unknown
+      tags:
+      - stocktakes
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStocktakeItemList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/stocktakes/{id}/scan/:
+    post:
+      operationId: stocktakes_scan_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this stocktake.
+        required: true
+      tags:
+      - stocktakes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScanRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanResult'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tickets/:
+    get:
+      operationId: tickets_list
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      parameters:
+      - in: query
+        name: asset
+        schema:
+          type: number
+      - in: query
+        name: assignee
+        schema:
+          type: number
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - problem
+          - request
+        description: |-
+          * `problem` - Problem
+          * `request` - Request
+      - in: query
+        name: open
+        schema:
+          type: boolean
+        description: Not finished yet
+      - in: query
+        name: ordering
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - -id
+            - -resolve_due
+            - id
+            - resolve_due
+        description: |-
+          Ordering
+
+          * `id` - Id
+          * `-id` - Id (descending)
+          * `resolve_due` - Resolve due
+          * `-resolve_due` - Resolve due (descending)
+        explode: false
+        style: form
+      - in: query
+        name: overdue
+        schema:
+          type: boolean
+        description: Past a deadline
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: priority
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - high
+            - low
+            - normal
+            - urgent
+        description: |-
+          * `low` - Low
+          * `normal` - Normal
+          * `high` - High
+          * `urgent` - Urgent
+        explode: true
+        style: form
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Number or words of the title
+      - in: query
+        name: requester
+        schema:
+          type: number
+      - in: query
+        name: status
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - cancelled
+            - closed
+            - in_progress
+            - new
+            - resolved
+            - waiting
+        description: |-
+          * `new` - New
+          * `in_progress` - In Progress
+          * `waiting` - Waiting
+          * `resolved` - Resolved
+          * `closed` - Closed
+          * `cancelled` - Cancelled
+        explode: true
+        style: form
+      - in: query
+        name: unassigned
+        schema:
+          type: boolean
+      tags:
+      - tickets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTicketListList'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: tickets_create
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      tags:
+      - tickets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreateRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tickets/{id}/:
+    get:
+      operationId: tickets_retrieve
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tickets/{id}/assign/:
+    post:
+      operationId: tickets_assign_create
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketAssignRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tickets/{id}/comments/:
+    post:
+      operationId: tickets_comments_create
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tickets/{id}/files/:
+    post:
+      operationId: tickets_files_create
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TicketFilesRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tickets/{id}/move/:
+    post:
+      operationId: tickets_move_create
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketMoveRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tickets/{id}/priority/:
+    post:
+      operationId: tickets_priority_create
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketPriorityRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tickets/assignees/:
+    get:
+      operationId: tickets_assignees_list
+      description: Employees see only the tickets they opened. A foreign ticket does
+        not exist for them.
+      tags:
+      - tickets
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PersonRef'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tokens/:
+    get:
+      operationId: tokens_list
+      tags:
+      - tokens
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Token'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+    post:
+      operationId: tokens_create
+      tags:
+      - tokens
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenCreateRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewToken'
+          description: ''
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/tokens/{id}/:
+    delete:
+      operationId: tokens_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this api token.
+        required: true
+      tags:
+      - tokens
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+components:
+  schemas:
+    Access:
+      type: object
+      properties:
+        grants:
+          $ref: '#/components/schemas/Grants'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccessEvent'
+      required:
+      - events
+      - grants
+    AccessEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/AccessEventKindEnum'
+        actor:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        data:
+          type: object
+          additionalProperties: {}
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - actor
+      - created_at
+      - data
+      - id
+      - kind
+    AccessEventKindEnum:
+      enum:
+      - created
+      - invited
+      - accepted
+      - role_changed
+      - revoked
+      - restored
+      - token_created
+      - token_revoked
+      - password_changed
+      - email_changed
+      type: string
+      description: |-
+        * `created` - Created
+        * `invited` - Invited
+        * `accepted` - Accepted
+        * `role_changed` - Role Changed
+        * `revoked` - Revoked
+        * `restored` - Restored
+        * `token_created` - Token Created
+        * `token_revoked` - Token Revoked
+        * `password_changed` - Password Changed
+        * `email_changed` - Email Changed
+    Asset:
+      type: object
+      description: What the person who has the thing may know about it. No notes of
+        the IT team.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        tag:
+          type: string
+          maxLength: 40
+        serial:
+          type: string
+          maxLength: 80
+        model_name:
+          type: string
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        warranty_until:
+          type:
+          - string
+          - 'null'
+          format: date
+        state:
+          $ref: '#/components/schemas/AssetState'
+        holder:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        location:
+          $ref: '#/components/schemas/Location'
+        model:
+          $ref: '#/components/schemas/AssetModel'
+        purchased_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        notes:
+          type: string
+          maxLength: 2000
+        created_at:
+          type: string
+          format: date-time
+        assignment:
+          oneOf:
+          - $ref: '#/components/schemas/AssignmentRef'
+          - type: 'null'
+          readOnly: true
+        open_tickets:
+          type: integer
+          readOnly: true
+      required:
+      - assignment
+      - category_name
+      - created_at
+      - holder
+      - id
+      - location
+      - model
+      - model_name
+      - notes
+      - open_tickets
+      - purchased_on
+      - serial
+      - state
+      - tag
+      - warranty_until
+    AssetBrief:
+      type: object
+      description: What the person who has the thing may know about it. No notes of
+        the IT team.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        tag:
+          type: string
+          maxLength: 40
+        serial:
+          type: string
+          maxLength: 80
+        model_name:
+          type: string
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        warranty_until:
+          type:
+          - string
+          - 'null'
+          format: date
+        state:
+          $ref: '#/components/schemas/AssetState'
+      required:
+      - category_name
+      - id
+      - model_name
+      - serial
+      - state
+      - tag
+      - warranty_until
+    AssetCreateRequest:
+      type: object
+      properties:
+        tag:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+        serial:
+          type: string
+          maxLength: 80
+        model:
+          type: integer
+        purchased_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        warranty_until:
+          type:
+          - string
+          - 'null'
+          format: date
+        notes:
+          type: string
+          maxLength: 2000
+        location:
+          type: integer
+      required:
+      - location
+      - model
+      - tag
+    AssetList:
+      type: object
+      description: What the person who has the thing may know about it. No notes of
+        the IT team.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        tag:
+          type: string
+          maxLength: 40
+        serial:
+          type: string
+          maxLength: 80
+        model_name:
+          type: string
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        warranty_until:
+          type:
+          - string
+          - 'null'
+          format: date
+        state:
+          $ref: '#/components/schemas/AssetState'
+        holder:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        location:
+          $ref: '#/components/schemas/Location'
+      required:
+      - category_name
+      - holder
+      - id
+      - location
+      - model_name
+      - serial
+      - state
+      - tag
+      - warranty_until
+    AssetModel:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        category_name:
+          type: string
+          readOnly: true
+        manufacturer:
+          type: string
+          maxLength: 60
+        name:
+          type: string
+          maxLength: 100
+      required:
+      - category
+      - category_name
+      - id
+      - manufacturer
+      - name
+    AssetModelRequest:
+      type: object
+      properties:
+        category:
+          type: integer
+        manufacturer:
+          type: string
+          minLength: 1
+          maxLength: 60
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - category
+      - manufacturer
+      - name
+    AssetRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        tag:
+          type: string
+          maxLength: 40
+        model_name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - model_name
+      - tag
+    AssetState:
+      enum:
+      - new
+      - in_stock
+      - awaiting
+      - issued
+      - returning
+      - in_repair
+      - lost
+      - retired
+      type: string
+      description: |-
+        * `new` - New
+        * `in_stock` - In Stock
+        * `awaiting` - Awaiting
+        * `issued` - Issued
+        * `returning` - Returning
+        * `in_repair` - In Repair
+        * `lost` - Lost
+        * `retired` - Retired
+    Assignment:
+      type: object
+      description: The paper of one hand-over. The holder reads the same paper as
+        the IT team.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        asset:
+          $ref: '#/components/schemas/AssetBrief'
+        holder:
+          $ref: '#/components/schemas/PersonRef'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AssignmentStatus'
+          default: pending
+        ticket:
+          type:
+          - integer
+          - 'null'
+        issued_by:
+          $ref: '#/components/schemas/PersonRef'
+        issued_at:
+          type: string
+          format: date-time
+        issue_note:
+          type: string
+          maxLength: 500
+        confirmed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        holder_returned_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        received_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        received_by:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        condition:
+          oneOf:
+          - $ref: '#/components/schemas/ReturnCondition'
+          - $ref: '#/components/schemas/BlankEnum'
+        return_note:
+          type: string
+          maxLength: 500
+        unsigned_reason:
+          type: string
+          maxLength: 500
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        close_note:
+          type: string
+          maxLength: 500
+      required:
+      - asset
+      - close_note
+      - closed_at
+      - condition
+      - confirmed_at
+      - holder
+      - holder_returned_at
+      - id
+      - issue_note
+      - issued_at
+      - issued_by
+      - received_at
+      - received_by
+      - return_note
+      - status
+      - ticket
+      - unsigned_reason
+    AssignmentRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/AssignmentStatus'
+        holder:
+          $ref: '#/components/schemas/PersonRef'
+        holder_returned_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        received_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - holder
+      - holder_returned_at
+      - id
+      - received_at
+      - status
+    AssignmentStatus:
+      enum:
+      - pending
+      - active
+      - returning
+      - returned
+      - declined
+      - cancelled
+      - lost
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `active` - Active
+        * `returning` - Returning
+        * `returned` - Returned
+        * `declined` - Declined
+        * `cancelled` - Cancelled
+        * `lost` - Lost
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        content_type:
+          type: string
+          maxLength: 60
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        uploaded_by:
+          $ref: '#/components/schemas/PersonRef'
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - content_type
+      - created_at
+      - id
+      - name
+      - size
+      - uploaded_by
+    BlankEnum:
+      enum:
+      - ''
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+      required:
+      - id
+      - name
+    CategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - name
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          $ref: '#/components/schemas/PersonRef'
+        body:
+          type: string
+          maxLength: 5000
+        internal:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+      required:
+      - attachments
+      - author
+      - body
+      - created_at
+      - id
+      - internal
+    CommentCreateRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        internal:
+          type: boolean
+          default: false
+        files:
+          type: array
+          items:
+            type: string
+            format: binary
+          maxItems: 5
+      required:
+      - body
+    ConfirmRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 30
+      required:
+      - ids
+    Counts:
+      type: object
+      properties:
+        expected:
+          type: integer
+        pending:
+          type: integer
+        found:
+          type: integer
+        missing:
+          type: integer
+        moved:
+          type: integer
+        unexpected:
+          type: integer
+        unknown:
+          type: integer
+      required:
+      - expected
+      - found
+      - missing
+      - moved
+      - pending
+      - unexpected
+      - unknown
+    Desk:
+      type: object
+      properties:
+        tickets_open:
+          type: integer
+        tickets_overdue:
+          type: integer
+        tickets_unassigned:
+          type: integer
+        offers_waiting:
+          type: integer
+        returns_waiting:
+          type: integer
+        leaving:
+          type: integer
+        warranty_30_days:
+          type: integer
+        assets:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - assets
+      - leaving
+      - offers_waiting
+      - returns_waiting
+      - tickets_open
+      - tickets_overdue
+      - tickets_unassigned
+      - warranty_30_days
+    Difference:
+      type: object
+      properties:
+        asset_id:
+          type: integer
+        tag:
+          type: string
+        problem:
+          $ref: '#/components/schemas/ProblemEnum'
+      required:
+      - asset_id
+      - problem
+      - tag
+    FoundRequest:
+      type: object
+      properties:
+        location:
+          type: integer
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - note
+    Grants:
+      type: object
+      properties:
+        tokens:
+          type: integer
+        open_invitations:
+          type: integer
+        accepted:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonRef'
+      required:
+      - accepted
+      - open_invitations
+      - tokens
+    Holiday:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 80
+      required:
+      - date
+      - name
+    HolidayRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 80
+      required:
+      - date
+    Import:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        filename:
+          type: string
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/ImportStatus'
+        created_at:
+          type: string
+          format: date-time
+        applied_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        good_count:
+          type: integer
+          readOnly: true
+        bad_count:
+          type: integer
+          readOnly: true
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportRow'
+      required:
+      - applied_at
+      - bad_count
+      - created_at
+      - created_count
+      - filename
+      - good_count
+      - id
+      - rows
+      - status
+    ImportApplyRequest:
+      type: object
+      properties:
+        skip_invalid:
+          type: boolean
+          default: false
+    ImportError:
+      type: object
+      properties:
+        column:
+          type: string
+        code:
+          type: string
+        other_line:
+          type: integer
+        limit:
+          type: integer
+        expected:
+          type: string
+      required:
+      - code
+      - column
+      - expected
+      - limit
+      - other_line
+    ImportRow:
+      type: object
+      properties:
+        line:
+          type: integer
+        values:
+          type: object
+          additionalProperties:
+            type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportError'
+      required:
+      - errors
+      - line
+      - values
+    ImportStatus:
+      enum:
+      - preview
+      - applied
+      type: string
+      description: |-
+        * `preview` - Preview
+        * `applied` - Applied
+    ImportUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+      - file
+    InvitationAcceptRequest:
+      type: object
+      properties:
+        secret:
+          type: string
+          minLength: 1
+          maxLength: 100
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - password
+      - secret
+    InvitationInfo:
+      type: object
+      properties:
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        language:
+          $ref: '#/components/schemas/Language'
+      required:
+      - email
+      - full_name
+      - language
+    InvitationSecretRequest:
+      type: object
+      properties:
+        secret:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - secret
+    IssueRequest:
+      type: object
+      properties:
+        holder:
+          type: integer
+        assets:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 30
+        note:
+          type: string
+          maxLength: 500
+        ticket:
+          type:
+          - integer
+          - 'null'
+      required:
+      - assets
+      - holder
+    Issued:
+      type: object
+      description: One hand-over for each thing.
+      properties:
+        created:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+      required:
+      - created
+    Label:
+      type: object
+      properties:
+        id:
+          type: integer
+        tag:
+          type: string
+        model_name:
+          type: string
+        serial:
+          type: string
+        url:
+          type: string
+        qr:
+          type: string
+          description: 'A data: address of an SVG picture.'
+      required:
+      - id
+      - model_name
+      - qr
+      - serial
+      - tag
+      - url
+    Language:
+      enum:
+      - en
+      - uk
+      type: string
+      description: |-
+        * `en` - English
+        * `uk` - Ukrainian
+    Leaver:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 120
+        job_title:
+          type: string
+          maxLength: 120
+        department:
+          type: string
+          maxLength: 80
+        is_active:
+          type: boolean
+      required:
+      - department
+      - full_name
+      - id
+      - is_active
+      - job_title
+    LedgerCheck:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        assets:
+          type: integer
+        movements:
+          type: integer
+        differences:
+          type: array
+          items:
+            $ref: '#/components/schemas/Difference'
+      required:
+      - assets
+      - differences
+      - movements
+      - ok
+    Location:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        site:
+          type: integer
+        site_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+      required:
+      - id
+      - name
+      - site
+      - site_name
+    LocationRequest:
+      type: object
+      properties:
+        site:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - name
+      - site
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - email
+      - password
+    Me:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        full_name:
+          type: string
+          maxLength: 120
+        role:
+          $ref: '#/components/schemas/Role'
+        language:
+          $ref: '#/components/schemas/Language'
+        site:
+          $ref: '#/components/schemas/Site'
+      required:
+      - email
+      - full_name
+      - id
+      - language
+      - role
+      - site
+    Movement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        seq:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        kind:
+          $ref: '#/components/schemas/MovementKind'
+        from_state:
+          $ref: '#/components/schemas/AssetState'
+        to_state:
+          $ref: '#/components/schemas/AssetState'
+        from_holder:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        to_holder:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        from_location:
+          $ref: '#/components/schemas/Location'
+        to_location:
+          $ref: '#/components/schemas/Location'
+        actor:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        note:
+          type: string
+          maxLength: 500
+        changes:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: 'Only for corrections: the old and the new value of each field.'
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - actor
+      - changes
+      - created_at
+      - from_holder
+      - from_location
+      - from_state
+      - id
+      - kind
+      - note
+      - seq
+      - to_holder
+      - to_location
+      - to_state
+    MovementKind:
+      enum:
+      - registered
+      - offered
+      - confirmed
+      - declined
+      - offer_cancelled
+      - return_started
+      - return_stopped
+      - returned
+      - relocated
+      - corrected
+      - repair_started
+      - repair_finished
+      - lost
+      - found
+      - retired
+      type: string
+      description: |-
+        * `registered` - Registered
+        * `offered` - Offered
+        * `confirmed` - Confirmed
+        * `declined` - Declined
+        * `offer_cancelled` - Offer Cancelled
+        * `return_started` - Return Started
+        * `return_stopped` - Return Stopped
+        * `returned` - Returned
+        * `relocated` - Relocated
+        * `corrected` - Corrected
+        * `repair_started` - Repair Started
+        * `repair_finished` - Repair Finished
+        * `lost` - Lost
+        * `found` - Found
+        * `retired` - Retired
+    NewToken:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        hint:
+          type: string
+          maxLength: 12
+        can_write:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        last_used_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        secret:
+          type: string
+      required:
+      - can_write
+      - created_at
+      - expires_at
+      - hint
+      - id
+      - last_used_at
+      - name
+      - secret
+    NoteRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - note
+    Offboarding:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        person:
+          $ref: '#/components/schemas/Leaver'
+        last_day:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OffboardingStatus'
+          default: open
+        missing:
+          type: integer
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        note:
+          type: string
+          maxLength: 500
+        opened_by:
+          $ref: '#/components/schemas/PersonRef'
+        closed_by:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+          readOnly: true
+        open_tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketList'
+          readOnly: true
+      required:
+      - closed_at
+      - closed_by
+      - id
+      - items
+      - last_day
+      - missing
+      - note
+      - open_tickets
+      - opened_at
+      - opened_by
+      - person
+      - status
+    OffboardingList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        person:
+          $ref: '#/components/schemas/Leaver'
+        last_day:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OffboardingStatus'
+          default: open
+        missing:
+          type: integer
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - closed_at
+      - id
+      - last_day
+      - missing
+      - opened_at
+      - person
+      - status
+    OffboardingStartRequest:
+      type: object
+      properties:
+        person:
+          type: integer
+        last_day:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - last_day
+      - person
+    OffboardingStatus:
+      enum:
+      - open
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `open` - Open
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+    OptionalNoteRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+    OptionalReasonRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+    PaginatedAssetListList:
+      type: object
+      required:
+      - count
+      - page
+      - pages
+      - results
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetList'
+    PaginatedAssignmentList:
+      type: object
+      required:
+      - count
+      - page
+      - pages
+      - results
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+    PaginatedMovementList:
+      type: object
+      required:
+      - count
+      - page
+      - pages
+      - results
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movement'
+    PaginatedOffboardingListList:
+      type: object
+      required:
+      - count
+      - page
+      - pages
+      - results
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffboardingList'
+    PaginatedPersonList:
+      type: object
+      required:
+      - count
+      - page
+      - pages
+      - results
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+    PaginatedStocktakeItemList:
+      type: object
+      required:
+      - count
+      - page
+      - pages
+      - results
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StocktakeItem'
+    PaginatedStocktakeList:
+      type: object
+      required:
+      - count
+      - page
+      - pages
+      - results
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stocktake'
+    PaginatedTicketListList:
+      type: object
+      required:
+      - count
+      - page
+      - pages
+      - results
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketList'
+    PasswordChangeRequest:
+      type: object
+      properties:
+        old_password:
+          type: string
+          minLength: 1
+          maxLength: 200
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - old_password
+      - password
+    PatchedAssetWriteRequest:
+      type: object
+      properties:
+        tag:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+        serial:
+          type: string
+          maxLength: 80
+        model:
+          type: integer
+        purchased_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        warranty_until:
+          type:
+          - string
+          - 'null'
+          format: date
+        notes:
+          type: string
+          maxLength: 2000
+    PatchedPersonWriteRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        job_title:
+          type: string
+          maxLength: 120
+        department:
+          type: string
+          maxLength: 80
+        site:
+          type: integer
+        language:
+          $ref: '#/components/schemas/Language'
+    PatchedPreferencesRequest:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/Language'
+    Person:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        full_name:
+          type: string
+          maxLength: 120
+        job_title:
+          type: string
+          maxLength: 120
+        department:
+          type: string
+          maxLength: 80
+        site:
+          $ref: '#/components/schemas/Site'
+        role:
+          $ref: '#/components/schemas/Role'
+        language:
+          $ref: '#/components/schemas/Language'
+        is_active:
+          type: boolean
+        can_sign_in:
+          type: boolean
+          readOnly: true
+        items_held:
+          type: integer
+          readOnly: true
+        leaving_on:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+      required:
+      - can_sign_in
+      - department
+      - email
+      - full_name
+      - id
+      - is_active
+      - items_held
+      - job_title
+      - language
+      - leaving_on
+      - role
+      - site
+    PersonCreateRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        job_title:
+          type: string
+          maxLength: 120
+        department:
+          type: string
+          maxLength: 80
+        site:
+          type: integer
+        language:
+          $ref: '#/components/schemas/Language'
+        role:
+          allOf:
+          - $ref: '#/components/schemas/Role'
+          default: employee
+        invite_now:
+          type: boolean
+          default: true
+      required:
+      - email
+      - full_name
+      - site
+    PersonRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 120
+      required:
+      - full_name
+      - id
+    Priority:
+      enum:
+      - low
+      - normal
+      - high
+      - urgent
+      type: string
+      description: |-
+        * `low` - Low
+        * `normal` - Normal
+        * `high` - High
+        * `urgent` - Urgent
+    Problem:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/ProblemItem'
+        meta:
+          type: object
+          additionalProperties: {}
+      required:
+      - code
+      - detail
+      - fields
+      - meta
+    ProblemEnum:
+      enum:
+      - gap
+      - jump
+      - state
+      - assignment
+      type: string
+      description: |-
+        * `gap` - gap
+        * `jump` - jump
+        * `state` - state
+        * `assignment` - assignment
+    ProblemItem:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    ReasonRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - reason
+    ReceiveRequest:
+      type: object
+      properties:
+        condition:
+          $ref: '#/components/schemas/ReturnCondition'
+        location:
+          type: integer
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - condition
+      - location
+    ReliabilityRow:
+      type: object
+      properties:
+        model_id:
+          type: integer
+        model_name:
+          type: string
+        category_name:
+          type: string
+        assets:
+          type: integer
+        problems:
+          type: integer
+        repairs:
+          type: integer
+        problems_per_100:
+          type: number
+          format: double
+      required:
+      - assets
+      - category_name
+      - model_id
+      - model_name
+      - problems
+      - problems_per_100
+      - repairs
+    RelocateRequest:
+      type: object
+      properties:
+        location:
+          type: integer
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - location
+    ReturnCondition:
+      enum:
+      - good
+      - damaged
+      type: string
+      description: |-
+        * `good` - Good
+        * `damaged` - Damaged
+    Role:
+      enum:
+      - employee
+      - technician
+      - manager
+      - auditor
+      type: string
+      description: |-
+        * `employee` - Employee
+        * `technician` - Technician
+        * `manager` - Manager
+        * `auditor` - Auditor
+    RoleRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/Role'
+      required:
+      - role
+    ScanRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - code
+    ScanResult:
+      type: object
+      properties:
+        first_time:
+          type: boolean
+        item:
+          $ref: '#/components/schemas/StocktakeItem'
+        stocktake:
+          $ref: '#/components/schemas/Stocktake'
+      required:
+      - first_time
+      - item
+      - stocktake
+    Session:
+      type: object
+      properties:
+        person:
+          oneOf:
+          - $ref: '#/components/schemas/Me'
+          - type: 'null'
+      required:
+      - person
+    Site:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        timezone:
+          type: string
+          maxLength: 60
+      required:
+      - id
+      - name
+      - timezone
+    SiteCalendar:
+      type: object
+      properties:
+        timezone:
+          type: string
+          maxLength: 60
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkingHours'
+        holidays:
+          type: array
+          items:
+            $ref: '#/components/schemas/Holiday'
+      required:
+      - holidays
+      - hours
+      - timezone
+    SiteCalendarRequest:
+      type: object
+      properties:
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 60
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkingHoursRequest'
+        holidays:
+          type: array
+          items:
+            $ref: '#/components/schemas/HolidayRequest'
+      required:
+      - holidays
+      - hours
+      - timezone
+    SiteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - name
+    SlaPolicy:
+      type: object
+      properties:
+        priority:
+          allOf:
+          - $ref: '#/components/schemas/Priority'
+          readOnly: true
+        response_minutes:
+          type: integer
+          maximum: 86400
+          minimum: 1
+        resolve_minutes:
+          type: integer
+          maximum: 86400
+          minimum: 1
+      required:
+      - priority
+      - resolve_minutes
+      - response_minutes
+    SlaPolicyRequest:
+      type: object
+      properties:
+        response_minutes:
+          type: integer
+          maximum: 86400
+          minimum: 1
+        resolve_minutes:
+          type: integer
+          maximum: 86400
+          minimum: 1
+      required:
+      - resolve_minutes
+      - response_minutes
+    Stocktake:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        site:
+          $ref: '#/components/schemas/Site'
+        location:
+          oneOf:
+          - $ref: '#/components/schemas/Location'
+          - type: 'null'
+        include_issued:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/StocktakeStatus'
+        note:
+          type: string
+          maxLength: 500
+        opened_by:
+          $ref: '#/components/schemas/PersonRef'
+        opened_at:
+          type: string
+          format: date-time
+        closed_by:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        counts:
+          $ref: '#/components/schemas/Counts'
+      required:
+      - closed_at
+      - closed_by
+      - counts
+      - id
+      - include_issued
+      - location
+      - note
+      - opened_at
+      - opened_by
+      - site
+      - status
+    StocktakeItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 200
+        asset:
+          oneOf:
+          - $ref: '#/components/schemas/AssetRef'
+          - type: 'null'
+        expected:
+          type: boolean
+        result:
+          $ref: '#/components/schemas/StocktakeResult'
+        recorded_state:
+          oneOf:
+          - $ref: '#/components/schemas/AssetState'
+          - $ref: '#/components/schemas/BlankEnum'
+        recorded_location:
+          oneOf:
+          - $ref: '#/components/schemas/Location'
+          - type: 'null'
+        recorded_holder:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        scanned_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        scanned_by:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+      required:
+      - asset
+      - code
+      - expected
+      - id
+      - recorded_holder
+      - recorded_location
+      - recorded_state
+      - result
+      - scanned_at
+      - scanned_by
+    StocktakeResult:
+      enum:
+      - pending
+      - found
+      - missing
+      - moved
+      - unexpected
+      - unknown
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `found` - Found
+        * `missing` - Missing
+        * `moved` - Moved
+        * `unexpected` - Unexpected
+        * `unknown` - Unknown
+    StocktakeStartRequest:
+      type: object
+      properties:
+        site:
+          type: integer
+        location:
+          type:
+          - integer
+          - 'null'
+        include_issued:
+          type: boolean
+          default: false
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - site
+    StocktakeStatus:
+      enum:
+      - counting
+      - closed
+      - cancelled
+      type: string
+      description: |-
+        * `counting` - Counting
+        * `closed` - Closed
+        * `cancelled` - Cancelled
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/TicketKind'
+        title:
+          type: string
+          maxLength: 160
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        requester:
+          $ref: '#/components/schemas/PersonRef'
+        assignee:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        asset:
+          oneOf:
+          - $ref: '#/components/schemas/AssetRef'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+        response_due:
+          type: string
+          format: date-time
+        resolve_due:
+          type: string
+          format: date-time
+        first_response_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        resolved_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        overdue:
+          type: boolean
+          readOnly: true
+        description:
+          type: string
+          maxLength: 5000
+        category:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        category_name:
+          type:
+          - string
+          - 'null'
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+          readOnly: true
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+          readOnly: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketEvent'
+        next_steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketStatus'
+          readOnly: true
+      required:
+      - asset
+      - assignee
+      - attachments
+      - category
+      - category_name
+      - closed_at
+      - comments
+      - created_at
+      - description
+      - events
+      - first_response_at
+      - id
+      - kind
+      - next_steps
+      - overdue
+      - priority
+      - requester
+      - resolve_due
+      - resolved_at
+      - response_due
+      - status
+      - title
+    TicketAssignRequest:
+      type: object
+      properties:
+        assignee:
+          type:
+          - integer
+          - 'null'
+      required:
+      - assignee
+    TicketCreateRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/TicketKind'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        priority:
+          allOf:
+          - $ref: '#/components/schemas/Priority'
+          default: normal
+        asset:
+          type:
+          - integer
+          - 'null'
+        category:
+          type:
+          - integer
+          - 'null'
+        requester:
+          type: integer
+          description: 'Only for IT: opens the ticket for somebody else.'
+      required:
+      - description
+      - kind
+      - title
+    TicketEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/TicketEventKind'
+        actor:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        before:
+          type: string
+          maxLength: 120
+        after:
+          type: string
+          maxLength: 120
+        note:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - actor
+      - after
+      - before
+      - created_at
+      - id
+      - kind
+      - note
+    TicketEventKind:
+      enum:
+      - status
+      - assignee
+      - priority
+      type: string
+      description: |-
+        * `status` - Status
+        * `assignee` - Assignee
+        * `priority` - Priority
+    TicketFilesRequest:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            type: string
+            format: binary
+          maxItems: 5
+      required:
+      - files
+    TicketKind:
+      enum:
+      - problem
+      - request
+      type: string
+      description: |-
+        * `problem` - Problem
+        * `request` - Request
+    TicketList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/TicketKind'
+        title:
+          type: string
+          maxLength: 160
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        requester:
+          $ref: '#/components/schemas/PersonRef'
+        assignee:
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+        asset:
+          oneOf:
+          - $ref: '#/components/schemas/AssetRef'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+        response_due:
+          type: string
+          format: date-time
+        resolve_due:
+          type: string
+          format: date-time
+        first_response_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        resolved_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        overdue:
+          type: boolean
+          readOnly: true
+      required:
+      - asset
+      - assignee
+      - created_at
+      - first_response_at
+      - id
+      - kind
+      - overdue
+      - priority
+      - requester
+      - resolve_due
+      - resolved_at
+      - response_due
+      - status
+      - title
+    TicketMoveRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - status
+    TicketPriorityRequest:
+      type: object
+      properties:
+        priority:
+          $ref: '#/components/schemas/Priority'
+      required:
+      - priority
+    TicketStatus:
+      enum:
+      - new
+      - in_progress
+      - waiting
+      - resolved
+      - closed
+      - cancelled
+      type: string
+      description: |-
+        * `new` - New
+        * `in_progress` - In Progress
+        * `waiting` - Waiting
+        * `resolved` - Resolved
+        * `closed` - Closed
+        * `cancelled` - Cancelled
+    Token:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        hint:
+          type: string
+          maxLength: 12
+        can_write:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        last_used_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - can_write
+      - created_at
+      - expires_at
+      - hint
+      - id
+      - last_used_at
+      - name
+    TokenCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        can_write:
+          type: boolean
+          default: false
+        days:
+          type: integer
+          maximum: 365
+          minimum: 1
+          default: 90
+      required:
+      - name
+    WorkingHours:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        opens:
+          type: string
+          format: time
+        closes:
+          type: string
+          format: time
+      required:
+      - closes
+      - opens
+      - weekday
+    WorkingHoursRequest:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        opens:
+          type: string
+          format: time
+        closes:
+          type: string
+          format: time
+      required:
+      - closes
+      - opens
+      - weekday
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    token:
+      type: http
+      scheme: bearer
