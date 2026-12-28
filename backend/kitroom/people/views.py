@@ -70,6 +70,15 @@ class LoginAddressThrottle(SimpleRateThrottle):
         return f"login-from:{self.get_ident(request)}"
 
 
+class PasswordThrottle(SimpleRateThrottle):
+    """Whoever finds an open session must not be able to guess the password behind it."""
+
+    scope = "password"
+
+    def get_cache_key(self, request: Request, view: APIView) -> str:
+        return f"password:{current(request).pk}"
+
+
 class InvitationThrottle(SimpleRateThrottle):
     scope = "invitation"
 
@@ -146,6 +155,7 @@ class LogoutView(APIView):
 
 class PasswordView(APIView):
     access = {"post": browser(EVERYONE)}
+    throttle_classes = [PasswordThrottle]
 
     @extend_schema(
         operation_id="session_password",

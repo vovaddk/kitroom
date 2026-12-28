@@ -26,6 +26,7 @@ const password = useAction(
   async () => {
     session.take(await ask(api.POST('/api/session/password/', { body: { ...secret } })))
     secret.old_password = secret.password = ''
+    fresh.value = ''
     return true
   },
   { inline: true, done: () => t('settings.passwordDone') },
@@ -75,6 +76,7 @@ const remove = useAction(
 
       <form class="sheet stack" aria-labelledby="password" @submit.prevent="password.run()">
         <h2 id="password">{{ $t('settings.password') }}</h2>
+        <p class="muted">{{ $t('settings.passwordLead') }}</p>
         <FormError :error="password.error.value" />
         <Field v-slot="{ field }" :label="$t('settings.oldPassword')" :error="fieldError(password.error.value, 'old_password')">
           <input v-bind="field" v-model="secret.old_password" class="input" type="password" autocomplete="current-password" required />

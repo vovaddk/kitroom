@@ -244,6 +244,34 @@ def test_a_new_password_signs_out_other_browsers(world: World) -> None:
     assert there.get("/api/my/kit/").status_code == 401
 
 
+def test_a_new_password_ends_what_was_given_out(world: World) -> None:
+    """Somebody who knew the old password must not keep a key of their own."""
+    stale = User.objects.get(pk=world.technician.pk)
+    _, secret = services.create_token(world.technician, name="r", can_write=False, days=1)
+    services.invite(world.technician, world.olena.pk)
+    assert bearer(secret).get("/api/assets/").status_code == 200
+    client_for(world.technician).post(
+        "/api/session/password/", {"old_password": PASSWORD, "password": NEW_PASSWORD}
+    )
+    assert bearer(secret).get("/api/assets/").status_code == 401
+    assert not world.olena.invitations.filter(accepted_at=None, revoked_at=None).exists()
+    # A request of the old session that was already on its way when the password changed.
+    with pytest.raises(DomainError) as error:
+        services.create_token(stale, name="late", can_write=True, days=1)
+    assert error.value.code == "access_changed"
+
+
+def test_guessing_the_password_in_an_open_session_is_slowed_down(world: World) -> None:
+    here, there = client_for(world.olena), client_for(world.olena)
+    guess = {"old_password": "nope", "password": NEW_PASSWORD}
+    for number in range(10):
+        one = here if number % 2 else there
+        assert one.post("/api/session/password/", guess).status_code == 400
+    right = {"old_password": PASSWORD, "password": NEW_PASSWORD}
+    assert here.post("/api/session/password/", right).status_code == 429
+    assert client_for(world.taras).post("/api/session/password/", right).status_code == 200
+
+
 def test_guessing_passwords_is_slowed_down(world: World) -> None:
     for _ in range(10):
         APIClient().post("/api/session/login/", {"email": world.olena.email, "password": "x"})

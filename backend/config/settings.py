@@ -174,6 +174,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "login_account": "10/min",
         "login_address": "60/min",
+        "password": "10/min",
         "invitation": "30/min",
         "upload": "60/hour",
     },

@@ -44,11 +44,17 @@ def lock_actor(actor: User, *also: int) -> tuple[User, dict[int, User]]:
     """Locks the acting person too and checks again that they still may act.
 
     Without this, somebody whose access ends right now could still finish handing out an
-    invitation or a token in a request that started a moment earlier.
+    invitation or a token in a request that started a moment earlier. The version also stops
+    requests of an old session after the password has changed.
     """
     people = lock_people([actor.pk, *also])
     fresh = people.get(actor.pk)
-    if fresh is None or not fresh.is_active or fresh.role != actor.role:
+    if (
+        fresh is None
+        or not fresh.is_active
+        or fresh.role != actor.role
+        or fresh.access_version != actor.access_version
+    ):
         raise DomainError("access_changed", "Your access has changed. Sign in again.", status=403)
     return fresh, people
 
@@ -239,7 +245,10 @@ def change_password(actor: User, old: str, new: str) -> User:
     person.set_password(new)
     person.access_version += 1
     person.save(update_fields=["password", "access_version"])
-    _log(AccessEventKind.PASSWORD_CHANGED, person, person)
+    # People also change a password because somebody else knows it, so that person must not keep
+    # an API key or an invitation.
+    withdrawn = _withdraw(person)
+    _log(AccessEventKind.PASSWORD_CHANGED, person, person, **withdrawn)
     return person
 
 

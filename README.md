@@ -94,7 +94,8 @@ exist.
 files. The test puts a secret word into them and looks for it in every answer an employee can get.
 
 **Ending access ends everything:** open sessions, API keys and unused invitations that the person
-sent. The manager also sees who came in by the links of this person.
+sent. The manager also sees who came in by the links of this person. A new password does the same,
+except for the session in which it was changed.
 
 **Interface and API cannot drift apart.** The TypeScript types are generated from
 `backend/openapi.yaml`. One test compares this file with the code, another one compares the real
